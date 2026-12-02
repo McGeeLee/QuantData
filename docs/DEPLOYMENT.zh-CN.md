@@ -119,6 +119,8 @@ npm run deploy
 
 生产发布命令会要求工作树干净，把完整 Git SHA 写入 Worker 版本标签和发布备注，并比对生产流量指向的版本 ID 与 `/healthz`。日志记录提交、版本和部署 ID。此检查不会调用上游数据供应商。
 
+发布命令仅接受已启用查询字符串脱敏的 Vite/Wrangler 构建产物。发布后，使用现有 Cloudflare 权限读取 `GET /accounts/{account_id}/workers/scripts/quantdata/settings`，确认 `result.observability.redact_query_string` 为 `true`，并将该读回结果与日志中的 Worker 版本 ID 一并记录。
+
 保持自动安装依赖开启并保留已提交的 `package-lock.json`，在构建日志中确认执行 `npm clean-install`（即 `npm ci`）。构建命令依次执行 lint、类型检查、单元/契约测试、Worker 生成类型检查、Vite 生产构建、部署 dry run 与本地 workerd 运行时回归。任意检查失败都会在部署前停止；全部通过后，部署命令使用 Vite 为 `quantdata` 生成的输出配置。这条流水线不运行 Playwright 浏览器测试或真实供应商检查，这两类验收需单独执行。
 
 构建变量和 Secret 供构建进程使用，不会自动成为已部署 Worker 的运行时变量。Builds 部署凭据用于授权上传与部署；`TUSHARE_TOKEN`、`TIINGO_KEY` 是单独管理的运行时 Secret，应在 Worker 的 **Settings > Variables & Secrets** 或通过 `wrangler secret put` 配置，不要放进构建变量、源码、前端 `VITE_*` 变量或日志。本地运行时检查使用隔离配置，不带供应商凭据。

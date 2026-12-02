@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +27,16 @@ if (process.env.WORKERS_CI_COMMIT_SHA && process.env.WORKERS_CI_COMMIT_SHA !== r
 }
 if (!dryRun && execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim()) {
   throw new Error('Commit or stash working-tree changes before publishing a Git-tagged release.');
+}
+
+const redirectFile = '.wrangler/deploy/config.json';
+const redirect = JSON.parse(readFileSync(redirectFile, 'utf8')) as { configPath: string };
+const builtConfig = JSON.parse(readFileSync(resolve(dirname(redirectFile), redirect.configPath), 'utf8')) as {
+  name: string;
+  observability?: { redact_query_string?: boolean };
+};
+if (builtConfig.name !== worker || builtConfig.observability?.redact_query_string !== true) {
+  throw new Error('The built QuantData Worker configuration must enable query-string redaction.');
 }
 
 const deploymentArgs = ['deploy', '--tag', revision, '--message', `Git commit ${revision}`];

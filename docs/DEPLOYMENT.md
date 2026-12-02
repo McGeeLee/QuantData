@@ -125,6 +125,8 @@ The connection and commands are configured; this does not establish a successful
 
 The production release command requires a clean Git tree. It records the complete commit as the Worker version tag and deployment message. It then checks the active Cloudflare version against the version ID and tag returned by `/healthz`. The build log contains the commit, Worker version ID, and deployment ID. The health check does not call market data providers.
 
+The release command requires query-string redaction in the built Vite/Wrangler artifact. After deployment, use existing Cloudflare access to read `GET /accounts/{account_id}/workers/scripts/quantdata/settings` and confirm that `result.observability.redact_query_string` is `true`. Record the readback alongside the Worker version ID from the build log.
+
 ## Check the deployed service
 
 Set the exact URL printed by deployment (the address below is a placeholder):
