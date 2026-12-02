@@ -125,7 +125,9 @@ The connection and commands are configured; this does not establish a successful
 
 The production release command requires a clean Git tree. It records the complete commit as the Worker version tag and deployment message. It then checks the active Cloudflare version against the version ID and tag returned by `/healthz`. The build log contains the commit, Worker version ID, and deployment ID. The health check does not call market data providers.
 
-The release command requires query-string redaction in the built Vite/Wrangler artifact. After deployment, use existing Cloudflare access to read `GET /accounts/{account_id}/workers/scripts/quantdata/settings` and confirm that `result.observability.redact_query_string` is `true`. Record the readback alongside the Worker version ID from the build log.
+The release command requires query-string redaction in the built Vite/Wrangler artifact. Before uploading, it checks that the existing Wrangler API token or OAuth identity can read the Cloudflare Worker settings. After `/healthz` confirms the released version, the command reads the live setting and requires `observability.redact_query_string` to be `true`. It checks that the same version still serves all traffic, then records `redactQueryString: true` alongside the release IDs. A failed post-deploy check marks the build failed and leaves the deployed version active for investigation.
+
+Run `npm run build && npm run deploy:worker -- --verify-redaction` to check the live setting without publishing. If the Wrangler identity can access multiple accounts, use the existing `CLOUDFLARE_ACCOUNT_ID` variable or Wrangler `account_id` setting to select the production account.
 
 ## Check the deployed service
 
