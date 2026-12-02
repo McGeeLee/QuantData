@@ -17,5 +17,5 @@
     "jsx": "react-jsx",
     "types": ["./worker-configuration.d.ts", "vite/client"]
   },
-  "include": ["src", "worker", "test", "vite.config.ts", "vite.e2e.config.ts", "vitest.config.ts", "playwright.config.ts"]
+  "include": ["src", "worker", "test", "scripts", "vite.config.ts", "vite.e2e.config.ts", "vitest.config.ts", "playwright.config.ts"]
 }

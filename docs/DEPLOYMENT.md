@@ -112,7 +112,7 @@ The existing `quantdata` Worker is connected to `McGeeLee/QuantData` with the fo
 | Production branch | `main`; pushes trigger the production pipeline |
 | Root directory | `/` |
 | Build command | `npm run check` |
-| Deploy command | `npx wrangler deploy` |
+| Deploy command | `npm run deploy:worker` |
 | Node.js | `NODE_VERSION=24.19.0`, matching `.nvmrc` |
 | Preview builds | Disabled |
 | Deployment credential | The existing Workers Builds deployment token is reused |
@@ -122,6 +122,8 @@ Keep automatic dependency installation enabled and retain the committed `package
 Build variables and secrets are available to the build process, not automatically to the deployed Worker. The Builds deployment credential authorizes upload/deployment. `TUSHARE_TOKEN` and `TIINGO_KEY` are separate runtime secrets managed on the Worker under **Settings > Variables & Secrets** or through `wrangler secret put`; keep them out of build variables, source files, frontend `VITE_*` values, and logs. The local runtime checks use isolated configurations without supplier credentials.
 
 The connection and commands are configured; this does not establish a successful cloud build or production deployment. For each rollout, verify the build result, source commit, deployed Worker version, and the service checks below. See [Workers Builds configuration](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) and the [build image](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/) for platform settings.
+
+The production release command requires a clean Git tree. It records the complete commit as the Worker version tag and deployment message. It then checks the active Cloudflare version against the version ID and tag returned by `/healthz`. The build log contains the commit, Worker version ID, and deployment ID. The health check does not call market data providers.
 
 ## Check the deployed service
 

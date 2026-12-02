@@ -60,13 +60,15 @@ export function testEnv(overrides: Partial<RuntimeEnv> = {}): RuntimeEnv {
 
 class TestSpan {
   get isTraced() { return false; }
-  setAttribute() { /* no-op */ }
+  setAttribute() { return this; }
+  setAttributes() { return this; }
   end() { /* no-op */ }
 }
 
 export const testExecutionContext: ExecutionContext = {
   waitUntil: () => undefined,
   passThroughOnException: () => undefined,
+  abort: (reason: unknown) => { throw new Error("Test execution aborted", { cause: reason }); },
   exports: {
     default: testLoopback,
     get ProviderBudget(): ExecutionContext["exports"]["ProviderBudget"] {
@@ -75,6 +77,7 @@ export const testExecutionContext: ExecutionContext = {
   },
   props: {},
   tracing: {
+    startSpan: () => new TestSpan(),
     enterSpan: (_name, callback, ...args) => callback(new TestSpan(), ...args),
     startActiveSpan: (_name, callback, ...args) => callback(new TestSpan(), ...args),
     Span: TestSpan,
