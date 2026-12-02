@@ -112,10 +112,14 @@ npm run deploy
 | 生产分支 | `main`；推送触发生产流水线 |
 | 根目录 | `/` |
 | 构建命令 | `npm run check` |
-| 部署命令 | `npx wrangler deploy` |
+| 部署命令 | `npm run deploy:worker` |
 | Node.js | `NODE_VERSION=24.19.0`，与 `.nvmrc` 一致 |
 | 预览构建 | 关闭 |
 | 部署凭据 | 复用已有 Workers Builds 部署令牌 |
+
+生产发布命令会要求工作树干净，把完整 Git SHA 写入 Worker 版本标签和发布备注，并比对生产流量指向的版本 ID 与 `/healthz`。日志记录提交、版本和部署 ID。此检查不会调用上游数据供应商。
+
+发布命令仅接受已启用查询字符串脱敏的 Vite/Wrangler 构建产物。发布后，使用现有 Cloudflare 权限读取 `GET /accounts/{account_id}/workers/scripts/quantdata/settings`，确认 `result.observability.redact_query_string` 为 `true`，并将该读回结果与日志中的 Worker 版本 ID 一并记录。
 
 保持自动安装依赖开启并保留已提交的 `package-lock.json`，在构建日志中确认执行 `npm clean-install`（即 `npm ci`）。构建命令依次执行 lint、类型检查、单元/契约测试、Worker 生成类型检查、Vite 生产构建、部署 dry run 与本地 workerd 运行时回归。任意检查失败都会在部署前停止；全部通过后，部署命令使用 Vite 为 `quantdata` 生成的输出配置。这条流水线不运行 Playwright 浏览器测试或真实供应商检查，这两类验收需单独执行。
 
